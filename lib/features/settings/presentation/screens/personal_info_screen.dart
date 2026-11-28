@@ -7,6 +7,7 @@ import '../../../../core/services/local_database.dart';
 import '../../../../core/services/step_session_store.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/utils/app_toast.dart';
+import '../../../../core/widgets/pacman_loader.dart';
 import '../../../auth/data/auth_service.dart';
 import '../../../auth/data/session_store.dart';
 import '../../../auth/domain/models/user_model.dart';
@@ -1239,15 +1240,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                   ),
                 ),
                 child: _isSaving
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
+                    ? const PacmanLoader(size: 22, color: Colors.white)
                     : const Text(
                         'Save Changes',
                         style: TextStyle(

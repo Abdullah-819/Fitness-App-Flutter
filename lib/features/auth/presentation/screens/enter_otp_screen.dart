@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/navigation/page_transitions.dart';
 import '../../../../core/utils/app_toast.dart';
+import '../../../../core/widgets/pacman_loader.dart';
 import '../../data/auth_service.dart';
 import 'create_new_password_screen.dart';
 
@@ -334,14 +335,7 @@ class _EnterOtpScreenState extends State<EnterOtpScreen> {
                     ),
                   ),
                   child: _isVerifying
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
+                      ? const PacmanLoader(size: 24, color: Colors.white)
                       : const Text(
                           'Verify OTP',
                           style: TextStyle(
