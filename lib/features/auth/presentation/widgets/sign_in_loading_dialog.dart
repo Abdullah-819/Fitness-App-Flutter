@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import '../../../../core/widgets/pacman_loader.dart';
 
 /// Modal loading dialog matching 18_Light_sign in loading.png.
 class SignInLoadingDialog extends StatelessWidget {
   final String message;
 
-  const SignInLoadingDialog({super.key, this.message = 'Sign in...'});
+  const SignInLoadingDialog({super.key, this.message = 'Signing in...'});
 
   /// Static helper to display the dialog
   static Future<void> show(
     BuildContext context, {
-    String message = 'Sign in...',
+    String message = 'Signing in...',
   }) {
     return showDialog<void>(
       context: context,
@@ -33,28 +32,14 @@ class SignInLoadingDialog extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: Center(
-        child: Container(
-          width: 200,
-          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
+        // No card: the loader floats over the dimmed screen.
+        child: Padding(
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              LoadingAnimationWidget.inkDrop(
-                color: AppColors.primaryPurple,
-                size: 50,
-              ),
+              const PacmanLoader(size: 44),
               const SizedBox(height: 20),
               Text(
                 message,
@@ -62,8 +47,9 @@ class SignInLoadingDialog extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                   decoration: TextDecoration.none,
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
                 ),
               ),
             ],

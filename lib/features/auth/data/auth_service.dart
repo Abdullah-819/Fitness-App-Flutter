@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import '../../../core/config/app_config.dart';
+import '../../../core/services/firestore_service.dart';
 import '../domain/models/user_model.dart';
 import 'phone_account_store.dart';
 import 'session_store.dart';
@@ -50,6 +54,7 @@ class AuthService {
       SessionStore.instance.clearSession();
     } else {
       SessionStore.instance.saveSession(value);
+      FirestoreService.instance.saveProfile(value);
     }
   }
 
@@ -84,6 +89,32 @@ class AuthService {
     _currentUser = merged;
     await SessionStore.instance.saveProfile(merged);
     return merged;
+  }
+
+  bool get _firebaseReady => Firebase.apps.isNotEmpty;
+
+  static String _firebaseMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'email-already-in-use':
+        return 'An account with this email already exists. Please sign in.';
+      case 'invalid-email':
+        return 'Please enter a valid email address.';
+      case 'weak-password':
+        return 'Password must be at least 6 characters long.';
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Incorrect email or password. Please try again.';
+      case 'user-disabled':
+        return 'This account has been disabled.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later.';
+      case 'network-request-failed':
+        return 'No internet connection. Please check your network.';
+      case 'operation-not-allowed':
+        return 'Email sign-in is not enabled for this app yet.';
+      default:
+        return e.message ?? 'Authentication failed. Please try again.';
+    }
   }
 
   static String _emailId(String normalizedEmail) =>
@@ -157,6 +188,34 @@ class AuthService {
     final accountKey = 'email:$normalizedEmail';
     final store = PhoneAccountStore.instance;
 
+    // 0. Firebase accounts. Anything Firebase doesn't know about falls
+    // through to the older local accounts below.
+    var firebaseRejected = false;
+    if (_firebaseReady) {
+      try {
+        final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: normalizedEmail,
+          password: password.trim(),
+        );
+        final fbUser = cred.user!;
+        _currentUser = UserModel(
+          id: fbUser.uid,
+          email: normalizedEmail,
+          name: (fbUser.displayName?.trim().isNotEmpty ?? false)
+              ? fbUser.displayName!.trim()
+              : _nameFromEmail(normalizedEmail),
+        );
+        return await _mergeProfile(_currentUser!);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'network-request-failed' ||
+            e.code == 'too-many-requests' ||
+            e.code == 'invalid-email') {
+          throw AuthException(_firebaseMessage(e));
+        }
+        firebaseRejected = true;
+      }
+    }
+
     // 1. Accounts created through Sign Up (both builds).
     if (await store.exists(accountKey)) {
       await Future.delayed(const Duration(milliseconds: 1000));
@@ -177,8 +236,10 @@ class AuthService {
     }
 
     await Future.delayed(const Duration(milliseconds: 1000));
-    throw const AuthException(
-      'No account found for this email. Please sign up first.',
+    throw AuthException(
+      firebaseRejected
+          ? 'Incorrect email or password. Please try again.'
+          : 'No account found for this email. Please sign up first.',
     );
   }
 
@@ -303,13 +364,30 @@ class AuthService {
     }
 
     final accountKey = 'email:$normalizedEmail';
-    if (AppConfig.isProduction &&
-        await PhoneAccountStore.instance.exists(accountKey)) {
-      throw const AuthException(
-        'An account with this email already exists. Please sign in.',
-      );
+    String? firebaseUid;
+    if (_firebaseReady) {
+      try {
+        final cred = await FirebaseAuth.instance
+            .createUserWithEmailAndPassword(
+              email: normalizedEmail,
+              password: trimmedPassword,
+            );
+        firebaseUid = cred.user!.uid;
+        if (name != null && name.trim().isNotEmpty) {
+          await cred.user!.updateDisplayName(name.trim());
+        }
+      } on FirebaseAuthException catch (e) {
+        throw AuthException(_firebaseMessage(e));
+      }
+    } else {
+      if (AppConfig.isProduction &&
+          await PhoneAccountStore.instance.exists(accountKey)) {
+        throw const AuthException(
+          'An account with this email already exists. Please sign in.',
+        );
+      }
+      await PhoneAccountStore.instance.register(accountKey, trimmedPassword);
     }
-    await PhoneAccountStore.instance.register(accountKey, trimmedPassword);
 
     // Determine user name from email or provided name
     final derivedName = (name != null && name.trim().isNotEmpty)
@@ -323,7 +401,7 @@ class AuthService {
               .join(' ');
 
     _currentUser = UserModel(
-      id: _emailId(normalizedEmail),
+      id: firebaseUid ?? _emailId(normalizedEmail),
       email: normalizedEmail,
       name: derivedName.isNotEmpty ? derivedName : 'TrackFit User',
     );
@@ -425,7 +503,10 @@ class AuthService {
   }
 
   /// Sends password reset OTP to registered email.
-  Future<void> sendPasswordResetOtp(String email) async {
+  ///
+  /// Returns true when Firebase emailed a reset link (no OTP step needed),
+  /// false when the local demo OTP flow should continue.
+  Future<bool> sendPasswordResetOtp(String email) async {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 900));
 
@@ -439,15 +520,37 @@ class AuthService {
       throw const AuthException('Please enter a valid email address.');
     }
 
+    if (isEmailRegistered(normalized) && AppConfig.isStaging) {
+      return false; // demo / team account: local OTP flow
+    }
+
+    if (_firebaseReady) {
+      try {
+        await FirebaseAuth.instance.sendPasswordResetEmail(
+          email: normalized,
+        );
+        return true;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'user-not-found') {
+          throw const AuthException(
+            'No account found with this email. Please check and try again.',
+          );
+        }
+        throw AuthException(_firebaseMessage(e));
+      }
+    }
+
     if (!isEmailRegistered(normalized)) {
       throw const AuthException(
         'No account found with this email. Please check and try again.',
       );
     }
+    return false;
   }
 
   /// Sign out the current user
   void signOut() {
+    if (_firebaseReady) FirebaseAuth.instance.signOut();
     _currentUser = null;
   }
 }

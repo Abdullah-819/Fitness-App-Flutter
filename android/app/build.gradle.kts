@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.walee.step_counter"
+    namespace = "com.comsats.step_counter"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.walee.step_counter"
+        applicationId = "com.comsats.step_counter"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -64,4 +64,19 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Firebase: apply the google-services plugin only once a config file exists, so
+// the app still builds before Firebase is set up. Per-flavor files go in
+// android/app/src/staging/google-services.json and
+// android/app/src/production/google-services.json (or a single
+// android/app/google-services.json covering both package names).
+val hasGoogleServices =
+    listOf(
+        "google-services.json",
+        "src/staging/google-services.json",
+        "src/production/google-services.json",
+    ).any { file(it).exists() }
+if (hasGoogleServices) {
+    apply(plugin = "com.google.gms.google-services")
 }

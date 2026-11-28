@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -11,8 +12,9 @@ import 'features/onboarding/presentation/screens/sign_up_steps_screen.dart';
 import 'features/onboarding/presentation/screens/walkthrough_screen.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _initFirebase();
   _enterImmersiveMode();
   final themeController = ThemeController()..load(); // non-blocking
   runApp(
@@ -21,6 +23,16 @@ void main() {
       child: const StepCounterApp(),
     ),
   );
+}
+
+/// Starts Firebase using the native google-services config. If the config file
+/// isn't added yet, the app still runs (offline / Hive-only).
+Future<void> _initFirebase() async {
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase not initialised: $e');
+  }
 }
 
 /// Hides the system navigation buttons (back / home / recents) so the app

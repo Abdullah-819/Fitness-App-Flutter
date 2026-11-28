@@ -220,7 +220,7 @@ class _SignInScreenState extends State<SignInScreen> {
     FocusScope.of(context).unfocus();
 
     // Show loading modal with purple rotating spinner
-    SignInLoadingDialog.show(context, message: 'Sign in...');
+    SignInLoadingDialog.show(context, message: 'Signing in...');
 
     try {
       final user = _method == SignUpMethod.phone

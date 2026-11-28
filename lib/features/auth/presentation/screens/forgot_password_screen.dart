@@ -55,11 +55,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     try {
       final email = _emailController.text.trim();
-      await AuthService.instance.sendPasswordResetOtp(email);
+      final linkSent = await AuthService.instance.sendPasswordResetOtp(email);
 
       if (!mounted) return;
 
       SignInLoadingDialog.hide(context);
+
+      if (linkSent) {
+        AppToast.success('Password reset link sent to $email');
+        Navigator.of(context).pop();
+        return;
+      }
 
       // Green success toast message at the bottom
       AppToast.success('OTP sent to $email! (Use demo code: 1234)');

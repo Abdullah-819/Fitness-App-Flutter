@@ -1,4 +1,4 @@
-package com.walee.step_counter
+package com.comsats.step_counter
 
 import io.flutter.embedding.android.FlutterActivity
 

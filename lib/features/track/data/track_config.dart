@@ -17,7 +17,7 @@ class TrackConfig {
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   /// User-agent package identifier identifying requests per OSM policy.
-  static const String userAgentPackageName = 'com.walee.step_counter';
+  static const String userAgentPackageName = 'com.comsats.step_counter';
 
   /// Default fallback map center: Pakistan geographic center.
   static const LatLng defaultCenter = LatLng(30.3753, 69.3451);
