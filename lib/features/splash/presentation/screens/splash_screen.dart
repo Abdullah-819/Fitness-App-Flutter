@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_colors.dart';
 
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import '../../../../core/widgets/pacman_loader.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../widgets/footprints_icon.dart';
@@ -171,10 +171,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const Spacer(flex: 6),
                 // Bottom animated loading spinner
-                LoadingAnimationWidget.inkDrop(
-                  color: AppColors.white,
-                  size: 50,
-                ),
+                const PacmanLoader(size: 40, color: AppColors.white),
                 const SizedBox(height: 64),
               ],
             ),

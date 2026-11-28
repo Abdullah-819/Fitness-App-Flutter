@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import '../../../../core/widgets/pacman_loader.dart';
 
 /// Modal loading dialog matching 18_Light_sign in loading.png.
 class SignInLoadingDialog extends StatelessWidget {
@@ -51,10 +51,7 @@ class SignInLoadingDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              LoadingAnimationWidget.inkDrop(
-                color: AppColors.primaryPurple,
-                size: 50,
-              ),
+              const PacmanLoader(size: 44),
               const SizedBox(height: 20),
               Text(
                 message,
