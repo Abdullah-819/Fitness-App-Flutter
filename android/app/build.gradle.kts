@@ -65,3 +65,18 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Firebase: apply the google-services plugin only once a config file exists, so
+// the app still builds before Firebase is set up. Per-flavor files go in
+// android/app/src/staging/google-services.json and
+// android/app/src/production/google-services.json (or a single
+// android/app/google-services.json covering both package names).
+val hasGoogleServices =
+    listOf(
+        "google-services.json",
+        "src/staging/google-services.json",
+        "src/production/google-services.json",
+    ).any { file(it).exists() }
+if (hasGoogleServices) {
+    apply(plugin = "com.google.gms.google-services")
+}
