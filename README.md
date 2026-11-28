@@ -38,6 +38,12 @@ This project was built as a semester project for a Mobile Application Developmen
 
 ## Features
 
+**Highlight: Firebase cloud backend**
+- **Firebase Authentication:** real email and password sign up / sign in, with password reset by emailed link
+- **Cloud Firestore:** the user profile and a daily step history are backed up per user (`users/{uid}` and `users/{uid}/daily_steps/{date}`), with throttled, best-effort writes that never block the app
+- **Offline first:** Hive stays the source of truth, so the app keeps working without Firebase or a connection
+- **Pac-Man loader:** one animated blue Pac-Man chomping dots is used for every loading state (auth, splash, save buttons)
+
 **Activity**
 - Automatic step counting from the native step sensor, resumed after restarts and caught up after the app was closed
 - Custom daily step goal with a live progress ring and a goal-completed celebration
@@ -64,6 +70,7 @@ This project was built as a semester project for a Mobile Application Developmen
 | Framework | **Flutter** (Dart SDK ^3.13.2) |
 | State management | `provider` (`ChangeNotifier`) |
 | Local storage | `hive` and `hive_flutter` |
+| Cloud | `firebase_core`, `firebase_auth`, `cloud_firestore` |
 | Sensors | `pedometer` (step counter), `geolocator` (GPS) |
 | Maps | `flutter_map` and `latlong2` |
 | Permissions | `permission_handler` |
