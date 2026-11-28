@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../features/auth/data/auth_service.dart';
+import 'firestore_service.dart';
+
 /// Snapshot of today's step counting session, saved so counting can resume
 /// (and catch up on steps taken while the app was closed) after a restart.
 class StepSession {
@@ -92,6 +95,17 @@ class StepSessionStore {
       await box.put(_historyKey, map);
     } catch (e) {
       debugPrint('StepSessionStore: saveDayTotal failed ($e)');
+    }
+
+    // Cloud copy of the daily total (best-effort, throttled).
+    final user = AuthService.instance.currentUser;
+    if (user != null) {
+      FirestoreService.instance.saveDailySteps(
+        userId: user.id,
+        day: day,
+        steps: steps,
+        goal: user.dailyStepGoal,
+      );
     }
   }
 
